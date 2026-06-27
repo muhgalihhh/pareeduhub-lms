@@ -1,0 +1,202 @@
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import UserDashboardLayout from '@/layouts/user-dashboard-layout';
+import { Head, Link } from '@inertiajs/react';
+import { format } from 'date-fns';
+import { id } from 'date-fns/locale';
+import { ArrowRight, BookOpen, CheckCircle, Clock, GraduationCap, Play, Star, Users } from 'lucide-react';
+
+interface Course {
+    id: number;
+    title: string;
+    description: string;
+    price: number;
+    is_pro: boolean;
+    thumbnail?: string;
+    thumbnail_path?: string;
+    status: string;
+    average_rating: number;
+    total_students: number;
+    total_chapters: number;
+    user_progress: number;
+    enrolled_at: string;
+    completed_at?: string;
+    category: {
+        id: number;
+        name: string;
+    };
+    institution: {
+        id: number;
+        name: string;
+        photo?: string;
+    };
+}
+
+interface MyCoursesProps {
+    enrollments: Course[];
+}
+
+export default function MyCourses({ enrollments }: MyCoursesProps) {
+    const formatDate = (dateString: string) => {
+        return format(new Date(dateString), 'dd MMMM yyyy', { locale: id });
+    };
+
+    const getProgressColor = (progress: number) => {
+        if (progress >= 80) return 'bg-green-500';
+        if (progress >= 50) return 'bg-yellow-500';
+        return 'bg-blue-500';
+    };
+
+    return (
+        <UserDashboardLayout>
+            <Head title="Kelas Saya" />
+
+            <div className="min-h-screen bg-gradient-to-b from-background to-muted/30">
+                {/* Header Section */}
+                <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+                    <div className="container mx-auto px-4 py-8">
+                        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                            <div>
+                                <h1 className="text-3xl font-bold tracking-tight">Kelas Saya</h1>
+                                <p className="mt-2 text-muted-foreground">Lanjutkan perjalanan belajar Anda</p>
+                            </div>
+                            <div className="flex items-center gap-4">
+                                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                    <BookOpen className="h-4 w-4" />
+                                    <span>{enrollments.length} Kelas Terdaftar</span>
+                                </div>
+                                <Button className="btn-primary-gradient text-white shadow-lg" asChild>
+                                    <Link href="/courses">Jelajahi Kelas Lain</Link>
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Content Section */}
+                <div className="container mx-auto px-4 py-8">
+                    {enrollments.length === 0 ? (
+                        <Card className="border-dashed">
+                            <CardContent className="flex flex-col items-center justify-center py-16">
+                                <div className="rounded-full bg-muted p-4">
+                                    <GraduationCap className="h-12 w-12 text-muted-foreground" />
+                                </div>
+                                <h3 className="mt-4 text-lg font-semibold">Belum Ada Kelas</h3>
+                                <p className="mt-2 text-center text-sm text-muted-foreground">
+                                    Anda belum terdaftar di kelas manapun. Mulai perjalanan belajar Anda sekarang!
+                                </p>
+                                <Button className="btn-secondary-gradient mt-6 text-white shadow-lg" asChild>
+                                    <Link href="/courses">
+                                        Jelajahi Kelas
+                                        <ArrowRight className="ml-2 h-4 w-4" />
+                                    </Link>
+                                </Button>
+                            </CardContent>
+                        </Card>
+                    ) : (
+                        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                            {enrollments.map((course) => (
+                                <Card key={course.id} className="group overflow-hidden transition-all hover:shadow-lg">
+                                    {/* Course Thumbnail */}
+                                    <div className="relative aspect-video overflow-hidden bg-muted">
+                                        {course.thumbnail || course.thumbnail_path ? (
+                                            <img
+                                                src={course.thumbnail || course.thumbnail_path}
+                                                alt={course.title}
+                                                className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                                            />
+                                        ) : (
+                                            <div className="flex h-full items-center justify-center">
+                                                <BookOpen className="h-12 w-12 text-muted-foreground" />
+                                            </div>
+                                        )}
+
+                                        {/* Progress Overlay */}
+                                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-4">
+                                            <div className="space-y-2">
+                                                <div className="flex items-center justify-between text-xs text-white">
+                                                    <span>Progress</span>
+                                                    <span>{course.user_progress}%</span>
+                                                </div>
+                                                <Progress value={course.user_progress} className="h-2 bg-white/20" />
+                                            </div>
+                                        </div>
+
+                                        {/* Completed Badge */}
+                                        {course.user_progress === 100 && (
+                                            <div className="absolute top-2 right-2">
+                                                <Badge className="gap-1 bg-green-500">
+                                                    <CheckCircle className="h-3 w-3" />
+                                                    Selesai
+                                                </Badge>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    <CardHeader>
+                                        <div className="flex items-start justify-between">
+                                            <Badge variant={course.is_pro ? 'default' : 'secondary'}>{course.is_pro ? 'Pro' : 'Free'}</Badge>
+                                            <Badge variant="outline">{course.category.name}</Badge>
+                                        </div>
+                                        <CardTitle className="line-clamp-2">{course.title}</CardTitle>
+                                        <CardDescription className="line-clamp-2">{course.description}</CardDescription>
+                                    </CardHeader>
+
+                                    <CardContent className="space-y-4">
+                                        {/* Institution */}
+                                        <div className="flex items-center gap-2">
+                                            {course.institution.photo ? (
+                                                <img
+                                                    src={course.institution.photo}
+                                                    alt={course.institution.name}
+                                                    className="h-6 w-6 rounded-full object-cover"
+                                                />
+                                            ) : (
+                                                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-muted">
+                                                    <GraduationCap className="h-3 w-3" />
+                                                </div>
+                                            )}
+                                            <span className="text-sm text-muted-foreground">{course.institution.name}</span>
+                                        </div>
+
+                                        {/* Stats */}
+                                        <div className="grid grid-cols-3 gap-2 text-sm">
+                                            <div className="flex items-center gap-1">
+                                                <Star className="h-3 w-3 text-yellow-500" />
+                                                <span>{(course.average_rating || 0).toFixed(1)}</span>
+                                            </div>
+                                            <div className="flex items-center gap-1">
+                                                <Users className="h-3 w-3 text-muted-foreground" />
+                                                <span>{course.total_students}</span>
+                                            </div>
+                                            <div className="flex items-center gap-1">
+                                                <BookOpen className="h-3 w-3 text-muted-foreground" />
+                                                <span>{course.total_chapters} Bab</span>
+                                            </div>
+                                        </div>
+
+                                        {/* Enrollment Date */}
+                                        <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                            <Clock className="h-3 w-3" />
+                                            <span>Terdaftar: {formatDate(course.enrolled_at)}</span>
+                                        </div>
+
+                                        {/* Action Button */}
+                                        <Button className="course-btn-enroll w-full text-white shadow-lg" asChild>
+                                            <Link href={`/courses/${course.id}/learn`}>
+                                                <Play className="mr-2 h-4 w-4" />
+                                                {course.user_progress > 0 ? 'Lanjutkan Belajar' : 'Mulai Belajar'}
+                                            </Link>
+                                        </Button>
+                                    </CardContent>
+                                </Card>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </div>
+        </UserDashboardLayout>
+    );
+}
